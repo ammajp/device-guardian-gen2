@@ -73,14 +73,27 @@ class OverlayLockService : AccessibilityService() {
     private val dnsSettingsObserver = object : ContentObserver(mainHandler) {
         override fun onChange(selfChange: Boolean) {
             super.onChange(selfChange)
-            if (dnsManager.enforceDnsLock()) {
-                val now = System.currentTimeMillis()
-                if (now - lastLockdownLaunchTimestamp > 1500L) {
-                    lastLockdownLaunchTimestamp = now
-                    Log.w(TAG, "UNAUTHORIZED DNS CHANGE INTERCEPTED! Reverted and locking screen.")
-                    performGlobalAction(GLOBAL_ACTION_HOME)
-                    launchStaticLockdown()
-                }
+            verifyDnsAndLockOnTamper()
+        }
+    }
+
+    private val dnsWatchdogRunnable = object : Runnable {
+        override fun run() {
+            verifyDnsAndLockOnTamper()
+            if (isServiceRunning) {
+                mainHandler.postDelayed(this, 2000L)
+            }
+        }
+    }
+
+    private fun verifyDnsAndLockOnTamper() {
+        if (dnsManager.enforceDnsLock()) {
+            val now = System.currentTimeMillis()
+            if (now - lastLockdownLaunchTimestamp > 1500L) {
+                lastLockdownLaunchTimestamp = now
+                Log.w(TAG, "UNAUTHORIZED DNS CHANGE INTERCEPTED! Reverted to ${dnsManager.getLockedDnsHost()} and locking screen.")
+                performGlobalAction(GLOBAL_ACTION_HOME)
+                launchStaticLockdown()
             }
         }
     }
@@ -136,6 +149,10 @@ class OverlayLockService : AccessibilityService() {
 
         // Enforce locked Private DNS & Chromium Enterprise DNS/Content filters
         dnsManager.enforceDnsLock(isAuthorizedChange = true)
+
+        // Start 2-second continuous DNS tamper watchdog
+        mainHandler.removeCallbacks(dnsWatchdogRunnable)
+        mainHandler.postDelayed(dnsWatchdogRunnable, 2000L)
 
         // Start embedded Web Admin Server (accessible via custom IP)
         webServer.start()
@@ -859,6 +876,7 @@ class OverlayLockService : AccessibilityService() {
     override fun onDestroy() {
         super.onDestroy()
         isServiceRunning = false
+        mainHandler.removeCallbacks(dnsWatchdogRunnable)
         webServer.stop()
         removeOverlay()
         try {

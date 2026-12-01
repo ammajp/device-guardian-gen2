@@ -37,6 +37,8 @@ class Gen2ProtectionUnitTest {
 
     @Test
     fun dnsHostValidation_acceptsFilteredAndRejectsBypassHosts() {
+        assertEquals("c3a452.dns.nextdns.io", DnsProtectionManager.DEFAULT_DNS_HOST)
+        assertTrue(DnsProtectionManager.isValidProtectedDnsHost("c3a452.dns.nextdns.io"))
         assertTrue(DnsProtectionManager.isValidProtectedDnsHost("family.adguard-dns.com"))
         assertTrue(DnsProtectionManager.isValidProtectedDnsHost("family.cloudflare-dns.com"))
         assertTrue(DnsProtectionManager.isValidProtectedDnsHost("family.freedns.controld.com"))
@@ -64,6 +66,12 @@ class Gen2ProtectionUnitTest {
             DnsProtectionManager.isDnsTamperUiScreen(
                 "com.android.settings",
                 "Wi-Fi IP settings Static Gateway DNS 1 DNS 2"
+            )
+        )
+        assertTrue(
+            DnsProtectionManager.isDnsTamperUiScreen(
+                "com.android.settings",
+                "General management Reset Reset network settings"
             )
         )
         assertTrue(

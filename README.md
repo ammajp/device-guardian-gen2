@@ -13,9 +13,10 @@
 ## 🆕 What's New in Gen 2
 
 1. **🔒 3-Layer Anti-DNS-Change Lock (`DnsProtectionManager`)**
+   - **Default Locked DNS:** Locks Android Private DNS & Chromium DoH to `c3a452.dns.nextdns.io` (with support for AdGuard Family, Control D, Cloudflare Family, or custom DoT hostnames in the Web Console).
    - **Device Owner DPM Lock:** Enforces `setGlobalPrivateDnsModeSpecifiedHost` + `UserManager.DISALLOW_CONFIG_PRIVATE_DNS`.
-   - **Real-Time `ContentObserver` Watchdog:** Monitors `Settings.Global` (`private_dns_mode` and `private_dns_specifier`) and instantaneously reverts unauthorized changes.
-   - **Accessibility UI Tamper Lock:** Intercepts Android **Private DNS** settings, **Wi-Fi Static DNS** edits, and Chrome **Use secure DNS** screens, ejecting to Home and locking the screen with the **2-Minute Shifting Keypad**.
+   - **Real-Time `ContentObserver` + 2-Second Watchdog:** Monitors `Settings.Global` (`private_dns_mode` and `private_dns_specifier`) and instantaneously reverts any unauthorized modification while triggering lockdown.
+   - **Accessibility UI Tamper Lock:** Intercepts Android **Private DNS** settings, **Wi-Fi Static DNS** edits, **Reset network settings**, and Chrome **Use secure DNS** screens, ejecting to Home and locking the screen with the **2-Minute Shifting Keypad**.
 2. **🚫 VPN-Immune Adult + Betting/Gambling Content Shield (`AdultFilterEngine`)**
    - Allows approved VPNs (e.g. Cloudflare WARP, Tailscale, TunnelBear) to stay usable while **blocking both Porn/Adult AND Betting/Gambling/Casino websites** above the VPN tunnel in real time across Chrome, Firefox, Edge, Brave, Opera, Samsung Internet, and DuckDuckGo.
    - Pushes Chromium Enterprise `URLBlocklist` and locked DoH to Chrome, Edge, and Brave.
@@ -49,7 +50,7 @@
 
 ### ADB Remote DNS Lock Command
 ```bash
-adb shell am broadcast -a com.guardian.devicecontrol.ACTION_SET_PROTECTED_DNS --es host "family.adguard-dns.com" --es code "67773"
+adb shell am broadcast -a com.guardian.devicecontrol.ACTION_SET_PROTECTED_DNS --es host "c3a452.dns.nextdns.io" --es code "67773"
 ```
 
 ---

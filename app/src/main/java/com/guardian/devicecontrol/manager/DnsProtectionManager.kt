@@ -31,16 +31,16 @@ class DnsProtectionManager private constructor(private val context: Context) {
         private const val TAG = "DnsProtectionManager"
         private const val PREFS_NAME = "guardian_dns_protection_prefs"
 
-        private const val KEY_DNS_LOCK_ENABLED = "dns_lock_enabled"
         private const val KEY_LOCKED_DNS_HOST = "locked_dns_host"
         private const val KEY_DNS_TAMPER_COUNT = "dns_tamper_count"
         private const val KEY_LAST_TAMPER_TS = "last_dns_tamper_ts"
 
+        const val PRESET_NEXTDNS_PRIMARY = "c3a452.dns.nextdns.io"
         const val PRESET_ADGUARD_FAMILY = "family.adguard-dns.com"
         const val PRESET_CLOUDFLARE_FAMILY = "family.cloudflare-dns.com"
         const val PRESET_CONTROLD_FAMILY = "family.freedns.controld.com"
 
-        const val DEFAULT_DNS_HOST = PRESET_ADGUARD_FAMILY
+        const val DEFAULT_DNS_HOST = PRESET_NEXTDNS_PRIMARY
 
         private val HOST_REGEX = Regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$")
 
@@ -96,15 +96,24 @@ class DnsProtectionManager private constructor(private val context: Context) {
                     lower.contains("private_dns") ||
                     lower.contains("configure private dns") ||
                     lower.contains("private dns provider") ||
-                    lower.contains("select private dns mode")
+                    lower.contains("select private dns mode") ||
+                    lower.contains("private dns mode") ||
+                    lower.contains("dns provider hostname") ||
+                    lower.contains("reset network settings") ||
+                    lower.contains("reset wi-fi") ||
+                    lower.contains("reset mobile network") ||
+                    lower.contains("reset all settings")
                 ) {
                     return true
                 }
 
-                // Wi-Fi static IP / manual DNS modification screen
-                if ((lower.contains("dns 1") || lower.contains("dns 2")) &&
+                // Wi-Fi static IP / manual DNS / proxy modification screen
+                if ((lower.contains("dns 1") || lower.contains("dns 2") || lower.contains("dns1") || lower.contains("dns2")) &&
                     (lower.contains("ip settings") || lower.contains("static") || lower.contains("gateway"))
                 ) {
+                    return true
+                }
+                if (lower.contains("proxy") && lower.contains("manual") && lower.contains("host name")) {
                     return true
                 }
             }
@@ -132,9 +141,7 @@ class DnsProtectionManager private constructor(private val context: Context) {
         }
     }
 
-    fun isDnsLockEnabled(): Boolean {
-        return prefs.getBoolean(KEY_DNS_LOCK_ENABLED, true)
-    }
+    fun isDnsLockEnabled(): Boolean = true
 
     fun getLockedDnsHost(): String {
         val saved = prefs.getString(KEY_LOCKED_DNS_HOST, DEFAULT_DNS_HOST)
@@ -161,23 +168,9 @@ class DnsProtectionManager private constructor(private val context: Context) {
         }
         prefs.edit()
             .putString(KEY_LOCKED_DNS_HOST, cleaned)
-            .putBoolean(KEY_DNS_LOCK_ENABLED, true)
             .apply()
         enforceDnsLock(isAuthorizedChange = true)
         return true
-    }
-
-    /**
-     * Enables or disables DNS change lock (admin-authorized).
-     */
-    @Synchronized
-    fun setDnsLockEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_DNS_LOCK_ENABLED, enabled).apply()
-        if (enabled) {
-            enforceDnsLock(isAuthorizedChange = true)
-        } else {
-            clearDpmDnsRestriction()
-        }
     }
 
     /**
@@ -240,18 +233,6 @@ class DnsProtectionManager private constructor(private val context: Context) {
         }
 
         return tamperDetected
-    }
-
-    private fun clearDpmDnsRestriction() {
-        try {
-            val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager ?: return
-            val admin = ComponentName(context, "com.guardian.devicecontrol.receiver.AdminReceiver")
-            if (dpm.isDeviceOwnerApp(context.packageName) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                dpm.clearUserRestriction(admin, UserManager.DISALLOW_CONFIG_PRIVATE_DNS)
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error clearing DPM DNS restriction", e)
-        }
     }
 
     fun recordTamperAttempt() {

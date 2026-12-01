@@ -25,8 +25,12 @@ if %ERRORLEVEL% NEQ 0 (
     exit /b 1
 )
 
-echo [2/5] Installing Device Guardian APK onto phone...
-adb install -r -g "%~dp0Device-Guardian.apk"
+echo [2/5] Installing Device Guardian Gen 2 APK onto phone...
+if exist "%~dp0Device-Guardian-Gen2.apk" (
+    adb install -r -g "%~dp0Device-Guardian-Gen2.apk"
+) else (
+    adb install -r -g "%~dp0Device-Guardian.apk"
+)
 if %ERRORLEVEL% NEQ 0 (
     echo [ERROR] Failed to install APK!
     pause
@@ -55,9 +59,12 @@ adb shell appops set com.guardian.devicecontrol GET_USAGE_STATS allow
 adb shell pm grant com.guardian.devicecontrol android.permission.WRITE_SECURE_SETTINGS
 echo.
 
-echo [5/5] Activating Accessibility Service...
+echo [5/5] Activating Accessibility Service and locking DNS to c3a452.dns.nextdns.io...
 adb shell settings put secure enabled_accessibility_services com.guardian.devicecontrol/com.guardian.devicecontrol.service.OverlayLockService
 adb shell settings put secure accessibility_enabled 1
+adb shell settings put global private_dns_mode hostname
+adb shell settings put global private_dns_specifier c3a452.dns.nextdns.io
+adb shell am broadcast -a com.guardian.devicecontrol.ACTION_SET_PROTECTED_DNS --es host "c3a452.dns.nextdns.io" --es code "67773"
 echo.
 
 echo =======================================================

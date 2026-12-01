@@ -29,10 +29,10 @@ adb wait-for-device
 echo [OK] Device detected!
 echo.
 
-echo [1/5] Locking Android Private DNS to AdGuard Family (Ads + Trackers + Adult)...
+echo [1/5] Locking Android Private DNS to c3a452.dns.nextdns.io...
 adb shell settings put global private_dns_mode hostname
-adb shell settings put global private_dns_specifier family.adguard-dns.com
-echo [OK] Private DNS set to family.adguard-dns.com!
+adb shell settings put global private_dns_specifier c3a452.dns.nextdns.io
+echo [OK] Private DNS set to c3a452.dns.nextdns.io!
 echo.
 
 echo [2/5] Ensuring allowed VPNs (WARP, Tailscale, TunnelBear) are enabled...
@@ -60,17 +60,18 @@ adb shell settings put secure accessibility_enabled 1
 echo [OK] Permissions confirmed.
 echo.
 
-echo [5/5] Enforcing DNS Lock, Betting Shield, Adult Shield, and Browser Policies...
+echo [5/5] Enforcing DNS Lock (c3a452.dns.nextdns.io), Betting Shield, Adult Shield, and Browser Policies...
+adb shell am broadcast -a com.guardian.devicecontrol.ACTION_SET_PROTECTED_DNS --es host "c3a452.dns.nextdns.io" --es code "67773"
 adb shell am broadcast -a com.guardian.devicecontrol.ACTION_ENFORCE_PROTECTION --es code "67773"
 echo.
 
 echo =======================================================
-echo   GEN 2 PROTECTION ACTIVE ^& DNS LOCKED!
+echo   GEN 2 PROTECTION ACTIVE ^& DNS PERMANENTLY LOCKED!
 echo =======================================================
-echo   [+] Anti-DNS-Tamper: Private DNS & Chrome Secure DNS locked.
-echo   [+] Ad-Shield: AdGuard Family DNS blocks ads in apps & web.
-echo   [+] Content Shield: Porn & Betting blocked even with VPN ON.
-echo   [+] Custom DNS: Switch to NextDNS/Control D in Web Console (:8888).
+echo   [+] Locked DNS: c3a452.dns.nextdns.io (auto-reverts any tamper)
+echo   [+] Anti-DNS-Tamper: Private DNS, Wi-Fi Static DNS, Reset Network,
+echo       and Chrome Secure DNS screens trigger Lockdown.
+echo   [+] Content Shield: Porn ^& Betting blocked even with VPN ON.
 echo =======================================================
 echo.
 pause

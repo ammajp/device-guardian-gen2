@@ -263,12 +263,6 @@ class GuardianWebServer private constructor(private val context: Context) {
                     dnsManager.setLockedDnsHost(host)
                 }
                 sendRedirect(writer, "/dashboard")
-            } else if (path.startsWith("/api/toggle_dns_lock") && isSessionValid) {
-                val query = if (path.contains("?")) path.substring(path.indexOf("?") + 1) else ""
-                val params = parseQueryString(query)
-                val enabled = params["enabled"] == "1"
-                dnsManager.setDnsLockEnabled(enabled)
-                sendRedirect(writer, "/dashboard")
             } else if (path.startsWith("/api/vpn_allow") && isSessionValid) {
                 val query = if (path.contains("?")) path.substring(path.indexOf("?") + 1) else ""
                 val params = parseQueryString(query)
@@ -594,6 +588,7 @@ class GuardianWebServer private constructor(private val context: Context) {
                             </div>
                         </div>
                         <div style="margin-top:10px;">
+                            <a href="/api/set_dns?host=${DnsProtectionManager.PRESET_NEXTDNS_PRIMARY}" class="btn-preset" style="background:#059669;">NextDNS Primary (c3a452)</a>
                             <a href="/api/set_dns?host=${DnsProtectionManager.PRESET_ADGUARD_FAMILY}" class="btn-preset">AdGuard Family (Ads + Adult)</a>
                             <a href="/api/set_dns?host=${DnsProtectionManager.PRESET_CONTROLD_FAMILY}" class="btn-preset">Control D Family (Ads + Adult)</a>
                             <a href="/api/set_dns?host=${DnsProtectionManager.PRESET_CLOUDFLARE_FAMILY}" class="btn-preset">Cloudflare Family (Adult)</a>
