@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Device Guardian Gen 2</string>
+    <string name="device_admin_description">Device Control &amp; App Lock Guardian with strict Device Owner enforcement and anti-tamper security.</string>
+    <string name="accessibility_service_description">Monitors foreground applications to enforce administrative quarantine and prevent unauthorized execution.</string>
+    
+    <!-- Lock Overlay Strings -->
+    <string name="lock_title">ACCESS RESTRICTED</string>
+    <string name="lock_subtitle">Application Quarantined by Administrator</string>
+    <string name="lock_description">This application has been quarantined by policy upon installation. Enter the administrative Master Code to authorize execution on this device.</string>
+    <string name="target_package_label">Target Package:</string>
+    <string name="enter_passcode_hint">Master Admin Code</string>
+    <string name="btn_unlock">Authorize App</string>
+    <string name="btn_close">Return to Home</string>
+    <string name="remote_unlock_hint">Remote unlock command:\nadb shell am broadcast -a com.app.ACTION_APPROVE_PACKAGE --es pkg &lt;package&gt; --es code &lt;passcode&gt;</string>
+    <string name="error_incorrect_code">Access Denied: Invalid Master Code.</string>
+    <string name="error_locked_out">Brute-force protection: Too many failed attempts. Try again in %d seconds.</string>
+    <string name="success_unlocked">Application approved and unsuspended successfully.</string>
+</resources>

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Privileges and Administrative Permissions -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.BIND_DEVICE_ADMIN" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_shield_alert"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_shield_alert"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.DeviceGuardian">
+
+        <!--
+            0. Standalone Setup Wizard (Launcher entry point on Phone Home Screen)
+        -->
+        <activity
+            android:name=".ui.SetupWizardActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:icon="@drawable/ic_shield_alert"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.DeviceGuardian">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            1. Lock Overlay Activity
+            NOTE: android.intent.category.LAUNCHER is intentionally OMITTED.
+            This ensures NO app icon appears in the Android launcher app drawer.
+        -->
+        <activity
+            android:name=".ui.LockOverlayActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.DeviceGuardian.Overlay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            1b. Guardian Admin Dashboard (Pop-up Menu from Secret Code)
+        -->
+        <activity
+            android:name=".ui.AdminDashboardActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.DeviceGuardian.Overlay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!--
+            1c. 500-Cities World Challenge Activity (Browser Lockout)
+        -->
+        <activity
+            android:name=".ui.CityChallengeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.DeviceGuardian.Overlay" />
+
+        <!--
+            1c-2. 500 English Analogy Challenge Activity (Anti-Uninstall Lockdown Authorization)
+        -->
+        <activity
+            android:name=".ui.EnglishAnalogyChallengeActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.DeviceGuardian.Overlay" />
+
+        <!--
+            1d. Anti-Uninstall / Anti-Tamper Static Lockdown Activity (2-Min Shifting Keypad)
+        -->
+        <activity
+            android:name=".ui.LockdownStaticActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.DeviceGuardian.Overlay" />
+
+        <!--
+            2. Device Administrator / Device Owner Receiver
+            Receives Device Policy Management events and locks down uninstallation.
+        -->
+        <receiver
+            android:name=".receiver.AdminReceiver"
+            android:label="@string/app_name"
+            android:description="@string/device_admin_description"
+            android:permission="android.permission.BIND_DEVICE_ADMIN"
+            android:exported="true">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_sample" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+                <action android:name="android.app.action.PROFILE_PROVISIONING_COMPLETE" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLE_REQUESTED" />
+                <action android:name="android.app.action.DEVICE_ADMIN_DISABLED" />
+                <action android:name="android.app.action.LOCK_TASK_ENTERING" />
+                <action android:name="android.app.action.LOCK_TASK_EXITING" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            3. Package Installation & Update BroadcastReceiver
+            Intercepts newly downloaded/installed apps and suspends them immediately.
+        -->
+        <receiver
+            android:name=".receiver.PackageInstallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_ADDED" />
+                <action android:name="android.intent.action.PACKAGE_INSTALL" />
+                <action android:name="android.intent.action.PACKAGE_REPLACED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            4. Remote Administrative Allowance Receiver
+            Accepts remote ADB unlock/allowance broadcasts:
+            adb shell am broadcast -a com.app.ACTION_APPROVE_PACKAGE - -es pkg "<target>" - -es code "<code>"
+        -->
+        <receiver
+            android:name=".receiver.AppApprovalReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.app.ACTION_APPROVE_PACKAGE" />
+                <action android:name="com.guardian.devicecontrol.ACTION_APPROVE_PACKAGE" />
+                <action android:name="com.app.ACTION_QUARANTINE_PACKAGE" />
+                <action android:name="com.guardian.devicecontrol.ACTION_QUARANTINE_PACKAGE" />
+                <action android:name="com.app.ACTION_PAUSE_BROWSER" />
+                <action android:name="com.guardian.devicecontrol.ACTION_PAUSE_BROWSER" />
+                <action android:name="com.app.ACTION_UNPAUSE_BROWSER" />
+                <action android:name="com.guardian.devicecontrol.ACTION_UNPAUSE_BROWSER" />
+                <action android:name="com.guardian.devicecontrol.ACTION_ENFORCE_PROTECTION" />
+                <action android:name="com.guardian.devicecontrol.ACTION_SET_PROTECTED_DNS" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            5. Boot Completed Receiver
+            Re-enforces anti-tamper policies and Device Owner restrictions on system boot.
+        -->
+        <receiver
+            android:name=".receiver.BootCompletedReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            5b. Daily 11:00 PM Wellbeing & Life Mastery Receiver
+        -->
+        <receiver
+            android:name=".receiver.DailyWellbeingReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.guardian.devicecontrol.ACTION_FIRE_WELLBEING" />
+                <action android:name="com.guardian.devicecontrol.ACTION_SCHEDULE_WELLBEING" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+            6. Accessibility Lock Service
+            Real-time foreground package monitor that triggers the quarantine overlay.
+        -->
+        <service
+            android:name=".service.OverlayLockService"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+    </application>
+
+</manifest>
